@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Capital or Not? - Word Game</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      background: #f0f8ff;
+      padding: 20px;
+    }
+    h1 {
+      color: #333;
+    }
+    #word {
+      font-size: 2em;
+      margin: 20px;
+    }
+    button {
+      padding: 10px 20px;
+      margin: 10px;
+      font-size: 1em;
+      cursor: pointer;
+      border: none;
+      border-radius: 8px;
+      background: #4caf50;
+      color: white;
+      transition: 0.3s;
+    }
+    button:hover {
+      background: #45a049;
+    }
+    #score, #level, #stage {
+      font-size: 1.5em;
+      margin-top: 15px;
+    }
+    #timer {
+      font-size: 1.2em;
+      color: #d9534f;
+    }
+  </style>
+</head>
+<body>
+  <h1>Capital or Not? 📝</h1>
+  <div id="timer">Time: 10</div>
+  <div id="word">Press Start!</div>
+  <div>
+    <button onclick="checkAnswer('option1')" id="option1">Option 1</button>
+    <button onclick="checkAnswer('option2')" id="option2">Option 2</button>
+  </div>
+  <div id="score">Score: 0</div>
+  <div id="level">Level: Beginner</div>
+  <div id="stage">Stage: 1</div>
+  <br>
+  <button onclick="startGame()">Start Game</button>
+
+  <script>
+    const words = [
+      { wrong: "lOnDon", correct: "London" },
+      { wrong: "mICroSoft", correct: "Microsoft" },
+      { wrong: "usa", correct: "USA" },
+      { wrong: "banana", correct: "banana" },
+      { wrong: "tOm", correct: "Tom" },
+      { wrong: "uNiTeD nAtiOnS", correct: "United Nations" },
+      { wrong: "iphOne", correct: "iPhone" }
+    ];
+
+    let score = 0;
+    let currentWord;
+    let timer;
+    let timeLeft = 10;
+    let stage = 1;
+
+    function startGame() {
+      score = 0;
+      stage = 1;
+      document.getElementById("score").innerText = "Score: " + score;
+      document.getElementById("level").innerText = "Level: Beginner";
+      document.getElementById("stage").innerText = "Stage: 1";
+      nextWord();
+    }
+
+    function startTimer() {
+      clearInterval(timer);
+      timeLeft = 10;
+      document.getElementById("timer").innerText = "Time: " + timeLeft;
+      timer = setInterval(() => {
+        timeLeft--;
+        document.getElementById("timer").innerText = "Time: " + timeLeft;
+        if (timeLeft <= 0) {
+          clearInterval(timer);
+          endGame();
+        }
+      }, 1000);
+    }
+
+    function nextWord() {
+      startTimer();
+      currentWord = words[Math.floor(Math.random() * words.length)];
+      document.getElementById("word").innerText = currentWord.wrong;
+
+      if (Math.random() > 0.5) {
+        document.getElementById("option1").innerText = currentWord.correct;
+        document.getElementById("option2").innerText = currentWord.wrong;
+      } else {
+        document.getElementById("option1").innerText = currentWord.wrong;
+        document.getElementById("option2").innerText = currentWord.correct;
+      }
+    }
+
+    function checkAnswer(optionId) {
+      const chosen = document.getElementById(optionId).innerText;
+      if (chosen === currentWord.correct) {
+        score += 10;
+        alert("✅ Correct!");
+      } else {
+        score -= 5;
+        alert("❌ Wrong! Correct answer: " + currentWord.correct);
+      }
+      document.getElementById("score").innerText = "Score: " + score;
+      updateLevel();
+      checkStageProgress();
+      nextWord();
+    }
+
+    function updateLevel() {
+      let levelText = "";
+      if (score < 50) {
+        levelText = "Beginner";
+      } else if (score < 100) {
+        levelText = "Intermediate";
+      } else if (score < 200) {
+        levelText = "Advanced";
+      } else {
+        levelText = "Master";
+      }
+      document.getElementById("level").innerText = "Level: " + levelText;
+    }
+
+    function checkStageProgress() {
+      if (score >= stage * 50) {
+        stage++;
+        alert("🎉 Congratulations! You advanced to Stage " + stage + "!");
+        document.getElementById("stage").innerText = "Stage: " + stage;
+      }
+    }
+
+    function endGame() {
+      let finalLevel = document.getElementById("level").innerText;
+      let finalStage = document.getElementById("stage").innerText;
+      alert("⏰ Time's up! Final Score: " + score + " | " + finalLevel + " | " + finalStage);
+    }
+  </script>
+</body>
+</html>
